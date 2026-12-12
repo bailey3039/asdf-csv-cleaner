@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+version="${ASDF_INSTALL_VERSION:-0.1.0}"
+if [ "$version" != "0.1.0" ]; then
+  echo "csv-cleaner: only version 0.1.0 is available" >&2
+  exit 1
+fi
+mkdir -p "$ASDF_DOWNLOAD_PATH"
+# Pinned to the csv-cleaner-lite 0.1.0 source in the public Homebrew tap repo.
+curl -fsSL "https://raw.githubusercontent.com/bailey3039/homebrew-tap/6c1bbca9d81dbd51be2ae53b5e98c01e927f745c/lite/csv-cleaner-lite.py" \
+  -o "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py"
