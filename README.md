@@ -32,3 +32,5 @@ and more): https://payhip.com/b/QKy7D?utm_campaign=asdf_csv
 Also available via Homebrew (`brew tap bailey3039/tap && brew install
 csv-cleaner`), PyPI (`pip install csv-cleaner-lite`), and crates.io
 (`cargo install csv-cleaner-lite`).
+
+Bundle: InvoiceSheet + CSV Cleaner Toolkit $39 https://bailey3039.gumroad.com/l/pfjeif?utm_source=github&utm_medium=referral&utm_campaign=bundle_cross_sell
