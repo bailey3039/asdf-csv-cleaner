@@ -9,10 +9,15 @@ dependencies.
 
 ```bash
 asdf plugin add csv-cleaner https://github.com/bailey3039/asdf-csv-cleaner
-asdf install csv-cleaner 0.1.0
-asdf global csv-cleaner 0.1.0
-csv-cleaner messy.csv -o cleaned.csv
+asdf install csv-cleaner 0.1.2
+asdf global csv-cleaner 0.1.2
+csv-cleaner --input messy.csv --output cleaned.csv
 ```
+
+Version 0.1.2 is the current PyPI `csv-cleaner-lite` release (the plugin
+downloads the PyPI sdist and verifies its sha256 before installing).
+Version 0.1.0 remains available for rollback. The free lite limit is
+50 rows per run; runs over the limit print the upgrade entry below.
 
 If your asdf checkout does not preserve executable bits on plugin scripts,
 run once after `plugin add`:

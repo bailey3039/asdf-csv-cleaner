@@ -1,11 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
-version="${ASDF_INSTALL_VERSION:-0.1.0}"
-if [ "$version" != "0.1.0" ]; then
-  echo "csv-cleaner: only version 0.1.0 is available" >&2
-  exit 1
-fi
+version="${ASDF_INSTALL_VERSION:-0.1.2}"
 mkdir -p "$ASDF_DOWNLOAD_PATH"
-# Pinned to the csv-cleaner-lite 0.1.0 source in the public Homebrew tap repo.
-curl -fsSL "https://raw.githubusercontent.com/bailey3039/homebrew-tap/6c1bbca9d81dbd51be2ae53b5e98c01e927f745c/lite/csv-cleaner-lite.py" \
-  -o "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py"
+case "$version" in
+  0.1.0)
+    # Legacy single-file release, pinned to the csv-cleaner-lite 0.1.0
+    # source in the public Homebrew tap repo.
+    curl -fsSL "https://raw.githubusercontent.com/bailey3039/homebrew-tap/6c1bbca9d81dbd51be2ae53b5e98c01e927f745c/lite/csv-cleaner-lite.py" \
+      -o "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py"
+    ;;
+  0.1.2)
+    # PyPI csv-cleaner-lite 0.1.2 sdist (same url/sha256 as the Homebrew
+    # tap formula). 0.1.2 prints the $19/$39 upgrade entry when a run
+    # exceeds the 50-row free lite limit; 0.1.0 does not.
+    url="https://files.pythonhosted.org/packages/0c/98/539ad45fdc596237e2f289a38a6a8bf957ba65a59f28a64ecd3b42088939/csv_cleaner_lite-0.1.2.tar.gz"
+    expected="9bd984735d082b14b584a22cb4742d455689a72213ea6d4c4f345d25ad1d3644"
+    file="$ASDF_DOWNLOAD_PATH/csv_cleaner_lite-0.1.2.tar.gz"
+    curl -fsSL "$url" -o "$file"
+    if command -v sha256sum >/dev/null 2>&1; then
+      echo "$expected  $file" | sha256sum -c - >/dev/null
+    elif command -v shasum >/dev/null 2>&1; then
+      echo "$expected  $file" | shasum -a 256 -c - >/dev/null
+    else
+      python3 - "$file" "$expected" <<'PY'
+import hashlib, sys
+data = open(sys.argv[1], "rb").read()
+if hashlib.sha256(data).hexdigest() != sys.argv[2]:
+    sys.exit("csv-cleaner: sha256 mismatch for 0.1.2 sdist")
+PY
+    fi
+    ;;
+  *)
+    echo "csv-cleaner: only versions 0.1.0 and 0.1.2 are available" >&2
+    exit 1
+    ;;
+esac

@@ -1,5 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p "$ASDF_INSTALL_PATH/bin"
-cp "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py" "$ASDF_INSTALL_PATH/bin/csv-cleaner"
-chmod +x "$ASDF_INSTALL_PATH/bin/csv-cleaner"
+tarball="$ASDF_DOWNLOAD_PATH/csv_cleaner_lite-0.1.2.tar.gz"
+if [ -f "$tarball" ]; then
+  # 0.1.2: unpack the verified PyPI sdist and generate a wrapper from
+  # its console-script entry point (no pip/build step needed).
+  mkdir -p "$ASDF_INSTALL_PATH/lib"
+  tar -xzf "$tarball" -C "$ASDF_INSTALL_PATH/lib" --strip-components=1
+  python3 - "$ASDF_INSTALL_PATH" <<'PY'
+import configparser, glob, os, sys
+install = sys.argv[1]
+target = "csv_cleaner_lite:main"
+for path in glob.glob(os.path.join(install, "lib", "*.egg-info", "entry_points.txt")):
+    parser = configparser.ConfigParser()
+    parser.read(path)
+    if parser.has_section("console_scripts"):
+        for _name, value in parser.items("console_scripts"):
+            target = value.strip()
+            break
+module, _, func = target.partition(":")
+wrapper = f'''#!/usr/bin/env python3
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
+from {module} import {func}
+if __name__ == "__main__":
+    sys.exit({func}() or 0)
+'''
+for name in ("csv-cleaner", "csv-cleaner-lite"):
+    dest = os.path.join(install, "bin", name)
+    with open(dest, "w") as fh:
+        fh.write(wrapper)
+    os.chmod(dest, 0o755)
+PY
+else
+  # 0.1.0 legacy single-file install.
+  cp "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py" "$ASDF_INSTALL_PATH/bin/csv-cleaner"
+  cp "$ASDF_DOWNLOAD_PATH/csv-cleaner-lite.py" "$ASDF_INSTALL_PATH/bin/csv-cleaner-lite"
+  chmod +x "$ASDF_INSTALL_PATH/bin/csv-cleaner" "$ASDF_INSTALL_PATH/bin/csv-cleaner-lite"
+fi
